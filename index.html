@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Alejandro Barbershop — Agenda</title>
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+  <style>
+    :root{
+      --bg:#000000;           /* ✅ fondo negro real */
+      --panel:#0f1624;
+      --panel2:#0c121e;
+      --line:rgba(255,255,255,.08);
+      --text:#ffffff;         /* ✅ texto principal blanco */
+      --muted:#93a6bf;
+      --accent:#e11d2e;
+      --accent2:#ff5164;
+      --shadow: 0 16px 55px rgba(0,0,0,.60);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100svh;
+      display:grid;
+      place-items:center;
+      padding:22px 12px;
+      color:var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+
+      /* ✅ fondo totalmente negro */
+      background: var(--bg);
+    }
+
+    /* "Phone" card */
+    .phone{
+      width:min(420px, 100%);
+      background:
+        radial-gradient(900px 350px at 50% -10%, rgba(255,255,255,.05), transparent 55%),
+        linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+      border:1px solid var(--line);
+      border-radius:28px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+
+    .top{
+      padding:18px 18px 12px;
+      background:
+        radial-gradient(700px 250px at 20% 0%, rgba(225,29,46,.18), transparent 60%),
+        linear-gradient(180deg, rgba(255,255,255,.03), transparent);
+      border-bottom:1px solid var(--line);
+    }
+
+    .brand{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      padding-top:6px;
+      padding-bottom:8px;
+      text-align:center;
+    }
+    .brand img{
+      max-width:240px;
+      width:78%;
+      height:auto;
+      display:block;
+      filter: drop-shadow(0 10px 25px rgba(0,0,0,.65));
+    }
+
+    /* ✅ encabezado y dirección debajo del logo */
+    .brandTitle{
+      font-weight:950;
+      letter-spacing:.4px;
+      font-size:18px;
+      color:#fff;
+      margin:0;
+      line-height:1.1;
+    }
+    .brandAddr{
+      margin:0;
+      font-size:12px;
+      color:rgba(255,255,255,.72);
+      line-height:1.35;
+      max-width:320px;
+    }
+
+    .calendarWrap{
+      background: rgba(0,0,0,.22);
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:10px 10px 12px;
+    }
+    .calHeader{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding:6px 6px 10px;
+    }
+    .calHeader .btnIcon{
+      width:34px;height:34px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      color: var(--text);
+      cursor:pointer;
+      display:grid;
+      place-items:center;
+      transition:.12s transform,.12s border-color,.12s background;
+    }
+    .calHeader .btnIcon:hover{
+      transform: translateY(-1px);
+      border-color: rgba(255,255,255,.14);
+      background: rgba(255,255,255,.05);
+    }
+    .monthTitle{
+      font-weight:900;
+      letter-spacing:.3px;
+      font-size:13px;
+      color: var(--text);
+      text-align:center;
+      flex:1;
+      user-select:none;
+    }
+
+    .dow{
+      display:grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap:6px;
+      padding:0 6px 6px;
+      color: rgba(255,255,255,.65);
+      font-size:11px;
+      text-transform:capitalize;
+    }
+    .dow div{ text-align:center; }
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap:6px;
+      padding: 0 6px;
+    }
+
+    .day{
+      height:34px;
+      border-radius:12px;
+      border:1px solid transparent;
+      background: rgba(255,255,255,.02);
+      display:grid;
+      place-items:center;
+      font-weight:800;
+      font-size:12px;
+      color: rgba(255,255,255,.88);
+      cursor:pointer;
+      user-select:none;
+      transition:.12s transform,.12s border-color,.12s background,.12s color;
+    }
+    .day:hover{
+      transform: translateY(-1px);
+      border-color: rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04);
+    }
+    .day.muted{
+      opacity:.30;
+      cursor:default;
+      transform:none !important;
+    }
+    .day.muted:hover{
+      border-color: transparent;
+      background: rgba(255,255,255,.02);
+    }
+    .day.today{
+      border-color: rgba(255,255,255,.16);
+    }
+    .day.selected{
+      background: rgba(225,29,46,.22);
+      border-color: rgba(225,29,46,.75);
+      color: #ffffff;
+    }
+    .day.blocked{
+      opacity:.22;
+      cursor:not-allowed;
+    }
+    .day.blocked:hover{ transform:none; border-color:transparent; background:rgba(255,255,255,.02); }
+
+    .body{
+      padding:14px 16px 16px;
+      background: linear-gradient(180deg, rgba(0,0,0,.0), rgba(0,0,0,.10));
+    }
+
+    .services{
+      margin-top:12px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+
+    .svcRow{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:12px 12px;
+      border:1px solid var(--line);
+      border-radius:14px;
+      background: rgba(255,255,255,.02);
+      cursor:pointer;
+      transition:.12s transform,.12s border-color,.12s background;
+    }
+    .svcRow:hover{
+      transform: translateY(-1px);
+      border-color: rgba(255,255,255,.14);
+      background: rgba(255,255,255,.04);
+    }
+    .svcRow.active{
+      border-color: rgba(225,29,46,.75);
+      background: rgba(225,29,46,.10);
+    }
+    .svcLeft{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-width:0;
+    }
+    .svcIcon{
+      width:36px;height:36px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.05);
+      display:grid;
+      place-items:center;
+      color:#ffd1d6;
+      flex: 0 0 auto;
+    }
+    .svcText{
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+      min-width:0;
+    }
+    .svcText strong{
+      /* ✅ nombre del servicio en blanco */
+      color:#ffffff;
+      font-size:13px;
+      font-weight:950;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .svcText span{
+      font-size:12px;
+      color: rgba(255,255,255,.65);
+    }
+    .svcPrice{
+      font-size:13px;
+      font-weight:950;
+      color:#ffb9c1;
+      white-space:nowrap;
+    }
+
+    .times{
+      margin-top:14px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+    }
+    .timeBtn{
+      padding:10px 12px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      color: rgba(255,255,255,.92);
+      font-weight:950;
+      font-size:13px;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      transition:.12s transform,.12s border-color,.12s background;
+    }
+    .timeBtn:hover{
+      transform: translateY(-1px);
+      border-color: rgba(255,255,255,.14);
+      background: rgba(255,255,255,.04);
+    }
+    .timeBtn.active{
+      border-color: rgba(225,29,46,.80);
+      background: rgba(225,29,46,.16);
+      color:#ffffff;
+    }
+
+    .form{
+      margin-top:14px;
+      border-top:1px solid var(--line);
+      padding-top:14px;
+      display:none;
+    }
+    .form.show{ display:block; }
+
+    .grid2{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+    @media (max-width: 420px){
+      .grid2{ grid-template-columns: 1fr; }
+    }
+
+    label{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      font-size:12px;
+      color: rgba(255,255,255,.70);
+      margin-bottom:6px;
+    }
+    input, textarea{
+      width:100%;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      color: #ffffff;
+      padding:11px 12px;
+      outline:none;
+      font-size:14px;
+      transition:.12s border-color,.12s background;
+    }
+    textarea{ min-height:88px; resize:vertical; }
+    input:focus, textarea:focus{
+      border-color: rgba(225,29,46,.75);
+      background: rgba(255,255,255,.05);
+    }
+    input::placeholder, textarea::placeholder{ color: rgba(255,255,255,.45); }
+
+    .btn{
+      width:100%;
+      margin-top:12px;
+      padding:12px 14px;
+      border-radius:14px;
+      border:1px solid rgba(225,29,46,.80);
+      background: linear-gradient(180deg, rgba(225,29,46,.28), rgba(225,29,46,.12));
+      color: #ffffff;
+      font-weight:950;
+      letter-spacing:.3px;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      transition:.12s transform,.12s filter;
+    }
+    .btn:hover{ transform: translateY(-1px); filter: brightness(1.06); }
+
+    .spacer{ height:8px; }
+
+    .notch{
+      position:absolute;
+      top:10px; left:50%;
+      transform:translateX(-50%);
+      width:120px; height:18px;
+      border-radius:0 0 14px 14px;
+      background: rgba(0,0,0,.35);
+      border:1px solid rgba(255,255,255,.06);
+    }
+  </style>
+</head>
+
+<body>
+  <section class="phone" aria-label="Agenda Barbershop">
+    <div class="notch" aria-hidden="true"></div>
+
+    <header class="top">
+      <div class="brand">
+        <img
+          src="https://image2url.com/r2/default/images/1771965707283-c965c962-51c1-4469-86a6-d7dc34b639c5.png"
+          alt="Alejandro Barbershop"
+        />
+
+        <!-- ✅ Encabezado + dirección -->
+        <h1 class="brandTitle">Alejandro Barbershop</h1>
+        <p class="brandAddr">C. Principal José Felix Ribas, Caracas 1073, Miranda, Venezuela</p>
+      </div>
+
+      <div class="calendarWrap" id="calendarWrap">
+        <div class="calHeader">
+          <button class="btnIcon" id="prevMonth" type="button" aria-label="Mes anterior">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+
+          <div class="monthTitle" id="monthTitle">—</div>
+
+          <button class="btnIcon" id="nextMonth" type="button" aria-label="Mes siguiente">
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </div>
+
+        <div class="dow">
+          <div>dom</div><div>lun</div><div>mar</div><div>mié</div><div>jue</div><div>vie</div><div>sáb</div>
+        </div>
+
+        <div class="grid" id="calGrid"></div>
+      </div>
+    </header>
+
+    <div class="body">
+      <div class="services" id="services"></div>
+      <div class="times" id="times"></div>
+
+      <form class="form" id="form" autocomplete="on">
+        <div class="grid2">
+          <div>
+            <label for="name"><i class="fa-solid fa-user"></i> Nombre</label>
+            <input id="name" placeholder="Tu nombre" required />
+          </div>
+          <div>
+            <label for="wa"><i class="fa-brands fa-whatsapp"></i> WhatsApp</label>
+            <input id="wa" inputmode="tel" placeholder="+58 412 1234567" required />
+          </div>
+        </div>
+
+        <div class="spacer"></div>
+
+        <div class="grid2">
+          <div>
+            <label for="email"><i class="fa-regular fa-envelope"></i> Email</label>
+            <input id="email" type="email" placeholder="opcional" />
+          </div>
+          <div>
+            <label for="note"><i class="fa-regular fa-pen-to-square"></i> Nota</label>
+            <input id="note" placeholder="opcional" />
+          </div>
+        </div>
+
+        <button class="btn" type="submit">
+          <i class="fa-solid fa-circle-check"></i>
+          Reservar ahora
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <script>
+    const SERVICES = [
+      { id:"corte", name:"Corte", priceLabel:"Desde US$ 7", icon:"fa-scissors" },
+      { id:"corte_nino", name:"Corte Niño", priceLabel:"Desde US$ 7", icon:"fa-child-reaching" },
+      { id:"corte_barba", name:"Corte con Barba", priceLabel:"US$ 9", icon:"fa-user-ninja" },
+      { id:"corte_barba_cej", name:"Corte con Barba y Cejas", priceLabel:"US$ 10", icon:"fa-user-astronaut" },
+      { id:"corte_cej", name:"Corte con Cejas", priceLabel:"US$ 7", icon:"fa-eye" },
+      { id:"cejas", name:"Cejas", priceLabel:"US$ 1", icon:"fa-eye-low-vision" },
+      { id:"barba", name:"Barba", priceLabel:"Desde US$ 2", icon:"fa-person" },
+    ];
+
+    const START_HOUR = 9;
+    const END_HOUR   = 19;
+    const STEP_MIN   = 30;
+
+    const BLOCKED_WEEKDAYS = [0]; // domingos
+
+    const state = {
+      serviceId: null,
+      dateISO: null,
+      time: null,
+      viewYear: null,
+      viewMonth: null
+    };
+
+    const servicesEl = document.getElementById("services");
+    const timesEl = document.getElementById("times");
+    const formEl = document.getElementById("form");
+
+    const monthTitleEl = document.getElementById("monthTitle");
+    const calGridEl = document.getElementById("calGrid");
+    const prevMonthBtn = document.getElementById("prevMonth");
+    const nextMonthBtn = document.getElementById("nextMonth");
+
+    renderServices();
+
+    const today = new Date();
+    state.viewYear = today.getFullYear();
+    state.viewMonth = today.getMonth();
+    state.dateISO = toISODate(today);
+
+    renderCalendar();
+    renderTimes();
+    syncFormVisibility();
+
+    prevMonthBtn.addEventListener("click", () => shiftMonth(-1));
+    nextMonthBtn.addEventListener("click", () => shiftMonth(1));
+
+    function renderServices(){
+      servicesEl.innerHTML = "";
+      SERVICES.forEach(svc => {
+        const row = document.createElement("button");
+        row.type = "button";
+        row.className = "svcRow";
+        row.dataset.id = svc.id;
+        row.innerHTML = `
+          <div class="svcLeft">
+            <div class="svcIcon"><i class="fa-solid ${svc.icon}"></i></div>
+            <div class="svcText">
+              <strong>${escapeHtml(svc.name)}</strong>
+              <span>${escapeHtml(svc.priceLabel)}</span>
+            </div>
+          </div>
+          <div class="svcPrice">${escapeHtml(svc.priceLabel.replace("Desde ",""))}</div>
+        `;
+        row.addEventListener("click", () => {
+          state.serviceId = svc.id;
+          state.time = null;
+          setActiveService();
+          renderTimes();
+          syncFormVisibility();
+        });
+        servicesEl.appendChild(row);
+      });
+    }
+
+    function setActiveService(){
+      [...servicesEl.querySelectorAll(".svcRow")].forEach(el => {
+        el.classList.toggle("active", el.dataset.id === state.serviceId);
+      });
+    }
+
+    function renderCalendar(){
+      const y = state.viewYear;
+      const m = state.viewMonth;
+
+      const monthName = new Date(y, m, 1).toLocaleDateString("es-ES", { month:"long", year:"numeric" });
+      monthTitleEl.textContent = capitalize(monthName);
+
+      calGridEl.innerHTML = "";
+
+      const firstDay = new Date(y, m, 1);
+      const startWeekday = firstDay.getDay();
+      const daysInMonth = new Date(y, m+1, 0).getDate();
+      const prevMonthDays = new Date(y, m, 0).getDate();
+
+      const totalCells = 42;
+      for(let i=0;i<totalCells;i++){
+        const cell = document.createElement("div");
+        cell.className = "day";
+
+        const dayNum = i - startWeekday + 1;
+
+        if(dayNum < 1){
+          const d = prevMonthDays + dayNum;
+          cell.textContent = d;
+          cell.classList.add("muted");
+        }else if(dayNum > daysInMonth){
+          cell.textContent = (dayNum - daysInMonth);
+          cell.classList.add("muted");
+        }else{
+          cell.textContent = dayNum;
+          const cellDate = new Date(y, m, dayNum);
+          const iso = toISODate(cellDate);
+
+          const isPast = isBeforeDate(cellDate, new Date());
+          const dow = cellDate.getDay();
+          const isBlocked = BLOCKED_WEEKDAYS.includes(dow);
+
+          if(isPast || isBlocked){
+            cell.classList.add("blocked");
+          }else{
+            cell.addEventListener("click", () => {
+              state.dateISO = iso;
+              state.time = null;
+              renderCalendar();
+              renderTimes();
+              syncFormVisibility();
+            });
+          }
+
+          if(isSameISO(iso, toISODate(new Date()))) cell.classList.add("today");
+          if(state.dateISO && isSameISO(iso, state.dateISO)) cell.classList.add("selected");
+        }
+
+        calGridEl.appendChild(cell);
+      }
+    }
+
+    function shiftMonth(delta){
+      let y = state.viewYear;
+      let m = state.viewMonth + delta;
+      if(m < 0){ m = 11; y--; }
+      if(m > 11){ m = 0; y++; }
+      state.viewYear = y;
+      state.viewMonth = m;
+      renderCalendar();
+    }
+
+    function renderTimes(){
+      timesEl.innerHTML = "";
+      if(!state.serviceId || !state.dateISO) return;
+
+      const dt = new Date(state.dateISO + "T00:00:00");
+      const isPast = isBeforeDate(dt, new Date());
+      const isBlocked = BLOCKED_WEEKDAYS.includes(dt.getDay());
+      if(isPast || isBlocked) return;
+
+      const slots = buildTimeSlots(START_HOUR, END_HOUR, STEP_MIN);
+      slots.forEach(t => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "timeBtn";
+        b.innerHTML = `<i class="fa-regular fa-clock"></i> ${t}`;
+        b.classList.toggle("active", state.time === t);
+
+        b.addEventListener("click", () => {
+          state.time = t;
+          [...timesEl.querySelectorAll(".timeBtn")].forEach(x => x.classList.remove("active"));
+          b.classList.add("active");
+          syncFormVisibility();
+        });
+
+        timesEl.appendChild(b);
+      });
+    }
+
+    function buildTimeSlots(startHour, endHour, stepMin){
+      const out = [];
+      const start = startHour * 60;
+      const end = endHour * 60;
+      for(let min = start; min < end; min += stepMin){
+        out.push(minutesToHHMM(min));
+      }
+      return out;
+    }
+
+    function minutesToHHMM(min){
+      const hh = String(Math.floor(min / 60)).padStart(2,"0");
+      const mm = String(min % 60).padStart(2,"0");
+      return `${hh}:${mm}`;
+    }
+
+    function syncFormVisibility(){
+      const ready = Boolean(state.serviceId && state.dateISO && state.time);
+      formEl.classList.toggle("show", ready);
+    }
+
+    formEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const payload = {
+        serviceId: state.serviceId,
+        dateISO: state.dateISO,
+        time: state.time,
+        name: document.getElementById("name").value.trim(),
+        wa: document.getElementById("wa").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        note: document.getElementById("note").value.trim(),
+      };
+      console.log("Reserva (DEMO):", payload);
+      alert("Reserva enviada (demo). Revisa la consola para ver los datos.");
+      formEl.reset();
+    });
+
+    function toISODate(d){
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth()+1).padStart(2,"0");
+      const dd = String(d.getDate()).padStart(2,"0");
+      return `${yyyy}-${mm}-${dd}`;
+    }
+    function isSameISO(a,b){ return a === b; }
+    function isBeforeDate(a, b){
+      const da = new Date(a.getFullYear(), a.getMonth(), a.getDate()).getTime();
+      const db = new Date(b.getFullYear(), b.getMonth(), b.getDate()).getTime();
+      return da < db;
+    }
+    function capitalize(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+    function escapeHtml(str){
+      return String(str)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+  </script>
+</body>
+</html>
